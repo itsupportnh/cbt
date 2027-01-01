@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMKNH CBT SYSTEM — SMK Nurul Huda Baros</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="style.css" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-none justify-content-center align-items-center" style="z-index: 2000;">
+    <div class="bg-white p-4 rounded-3 shadow text-center">
+      <div class="spinner-border text-navy mb-2" role="status"></div>
+      <div id="loadingText" class="fw-semibold small">Memproses...</div>
+    </div>
+  </div>
+
+  <!-- 1. VIEW: LOGIN -->
+  <section id="viewLogin" class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
+    <div class="card shadow-lg login-card w-100">
+      <div class="card-body p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="fw-bold fs-4 text-navy">SMKNH CBT SYSTEM</div>
+          <div class="text-muted small">SMK Nurul Huda Baros</div>
+        </div>
+        <div id="loginAlert" class="alert alert-danger d-none py-2 small"></div>
+        <form id="loginForm">
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Username / NIS</label>
+            <input type="text" id="loginUsername" class="form-control" required autocomplete="username" />
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold small">Password</label>
+            <input type="password" id="loginPassword" class="form-control" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-navy w-100 py-2 fw-semibold">Masuk Aplikasi</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. VIEW: DASHBOARD ADMIN / GURU / PROKTOR -->
+  <section id="viewStaff" class="d-none">
+    <div class="container-fluid">
+      <div class="row">
+        <nav class="col-md-3 col-lg-2 sidebar p-3">
+          <div class="fw-bold fs-6 mb-1">SMKNH CBT</div>
+          <div id="staffRoleBadge" class="badge bg-light text-navy mb-4">ADMIN</div>
+          <ul class="nav flex-column" id="staffMenu">
+            <li class="nav-item"><a href="#" class="nav-link active" data-tab="tabExams">Jadwal Ujian</a></li>
+            <li class="nav-item"><a href="#" class="nav-link" data-tab="tabMonitor">Monitoring Proktor</a></li>
+            <li class="nav-item"><a href="#" class="nav-link" data-tab="tabRecap">Rekap & Analisis</a></li>
+            <li class="nav-item mt-4"><a href="#" class="nav-link text-warning" id="btnStaffLogout">Keluar</a></li>
+          </ul>
+        </nav>
+
+        <main class="col-md-9 col-lg-10 p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h5 class="mb-0 fw-bold text-navy" id="staffPageTitle">Daftar Jadwal Ujian</h5>
+              <small class="text-muted" id="staffWelcome"></small>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" id="btnRefreshStaff">Muat Ulang Data</button>
+          </div>
+
+          <!-- Tab Jadwal Ujian -->
+          <div id="tabExams" class="staff-tab">
+            <div class="card shadow-sm border-0">
+              <div class="card-body table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Nama Ujian</th>
+                      <th>Jenis</th>
+                      <th>Durasi</th>
+                      <th>Token</th>
+                      <th>Status Token</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="examTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Monitoring Proktor -->
+          <div id="tabMonitor" class="staff-tab d-none">
+            <div class="row g-2 mb-3 align-items-center">
+              <div class="col-md-5">
+                <select id="monitorExamSelect" class="form-select"></select>
+              </div>
+              <div class="col-md-7 text-md-end">
+                <button class="btn btn-navy btn-sm" id="btnLoadMonitor">Tampilkan Monitoring</button>
+                <button class="btn btn-danger btn-sm" id="btnFinalizeAbsent">Tutup Sesi & Finalisasi Tidak Hadir</button>
+              </div>
+            </div>
+            <div class="row g-3 mb-3" id="monitorStatsRow"></div>
+            <div class="card shadow-sm border-0">
+              <div class="card-body table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th>NIS / Nama</th>
+                      <th>Kelas</th>
+                      <th>Status Ujian</th>
+                      <th>Status Penilaian</th>
+                      <th>Pindah Tab</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="monitorTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Rekap Nilai -->
+          <div id="tabRecap" class="staff-tab d-none">
+            <div class="row g-2 mb-3">
+              <div class="col-md-5"><select id="recapExamSelect" class="form-select"></select></div>
+              <div class="col-md-7 text-md-end">
+                <button class="btn btn-success btn-sm" id="btnGradeAll">Proses Koreksi Otomatis</button>
+                <button class="btn btn-navy btn-sm" id="btnLoadRecap">Muat Rekap Nilai</button>
+              </div>
+            </div>
+            <div id="analysisCards" class="row g-3 mb-3"></div>
+            <div class="card shadow-sm border-0">
+              <div class="card-body table-responsive">
+                <table class="table table-sm table-bordered align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th>NIS</th>
+                      <th>Nama Siswa</th>
+                      <th>Kelas</th>
+                      <th>Status Ujian</th>
+                      <th>Status Penilaian</th>
+                      <th>Objektif</th>
+                      <th>Esai</th>
+                      <th>Nilai Akhir</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recapTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. VIEW: DASHBOARD SISWA (PILIH UJIAN & TOKEN) -->
+  <section id="viewStudentHome" class="d-none">
+    <nav class="navbar bg-navy navbar-dark px-4">
+      <span class="navbar-brand fw-bold">SMKNH CBT SYSTEM</span>
+      <div class="d-flex align-items-center gap-3 text-white small">
+        <span id="studentIdentity"></span>
+        <button class="btn btn-sm btn-outline-light" id="btnStudentLogout">Keluar</button>
+      </div>
+    </nav>
+    <div class="container py-4">
+      <h5 class="fw-bold text-navy mb-3">Daftar Ujian Anda</h5>
+      <div id="studentExamList" class="row g-3"></div>
+    </div>
+  </section>
+
+  <!-- 4. VIEW: RUANG UJIAN SISWA (BEBAS DISTRAKSI) -->
+  <section id="viewExamRoom" class="d-none">
+    <header class="bg-navy text-white px-3 px-md-4 py-2 d-flex justify-content-between align-items-center shadow-sm">
+      <div>
+        <div class="fw-bold" id="roomExamTitle">Ujian</div>
+        <small id="roomStudentName" class="text-white-50"></small>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span id="saveIndicator" class="badge bg-light text-dark small">Tersimpan</span>
+        <span id="examTimer" class="badge bg-warning text-dark timer-badge">00:00:00</span>
+      </div>
+    </header>
+
+    <div class="container-fluid py-3">
+      <div class="row g-3">
+        <div class="col-lg-9">
+          <div class="card shadow-sm border-0">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <span class="fw-bold text-navy" id="questionNumberLabel">Soal No. 1</span>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="chkRagu" />
+                <label class="form-check-label small fw-semibold text-warning" for="chkRagu">Ragu-ragu</label>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="questionContent" class="mb-4 fs-6"></div>
+              <div id="optionsContainer"></div>
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-between">
+              <button class="btn btn-outline-secondary" id="btnPrevQ">&larr; Sebelumnya</button>
+              <button class="btn btn-navy" id="btnNextQ">Berikutnya &rarr;</button>
+              <button class="btn btn-success d-none" id="btnSubmitExam">Selesai Ujian</button>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold small text-navy">Navigasi Soal</div>
+            <div class="card-body">
+              <div id="questionNavGrid" class="d-flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+:root {
+  --smknh-navy: #0d2c54;
+  --smknh-navy-light: #1a4379;
+  --smknh-bg: #f4f6f9;
+}
+
+body {
+  background-color: var(--smknh-bg);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #1f2937;
+}
+
+.bg-navy { background-color: var(--smknh-navy) !important; }
+.text-navy { color: var(--smknh-navy) !important; }
+.btn-navy {
+  background-color: var(--smknh-navy);
+  border-color: var(--smknh-navy);
+  color: #fff;
+}
+.btn-navy:hover {
+  background-color: var(--smknh-navy-light);
+  border-color: var(--smknh-navy-light);
+  color: #fff;
+}
+
+.login-card {
+  max-width: 420px;
+  border-top: 5px solid var(--smknh-navy);
+  border-radius: 12px;
+}
+
+.sidebar {
+  min-height: 100vh;
+  background-color: var(--smknh-navy);
+  color: #fff;
+}
+.sidebar .nav-link {
+  color: rgba(255, 255, 255, 0.8);
+  border-radius: 8px;
+  margin-bottom: 4px;
+}
+.sidebar .nav-link.active,
+.sidebar .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.stat-card {
+  border-left: 4px solid var(--smknh-navy);
+  border-radius: 10px;
+}
+
+.q-nav-btn {
+  width: 42px;
+  height: 42px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+.q-nav-btn.answered { background-color: #198754; color: #fff; border-color: #198754; }
+.q-nav-btn.ragu { background-color: #ffc107; color: #000; border-color: #ffc107; }
+.q-nav-btn.current { outline: 3px solid var(--smknh-navy); outline-offset: 2px; }
+
+.timer-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.15rem;
+  letter-spacing: 1px;
+}
